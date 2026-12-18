@@ -14,19 +14,16 @@ class MatchLedger:
     latest_announced_match_start: datetime | None = None
 
     def has_announced_match(self, match: Match) -> bool:
-        return self._has_announced_match_starting_at(match.started)
-
-    def get_ledger_after_announcing(self, matches: Iterable[Match]) -> Self:
-        latest_match_start = max((match.started for match in matches), default=None)
-        if latest_match_start is None or self._has_announced_match_starting_at(latest_match_start):
-            return self
-        return replace(self, latest_announced_match_start=latest_match_start)
-
-    def _has_announced_match_starting_at(self, match_start: datetime) -> bool:
         return (
             self.latest_announced_match_start is not None
-            and match_start <= self.latest_announced_match_start
+            and match.started <= self.latest_announced_match_start
         )
+
+    def get_ledger_with_matches_marked_announced(self, matches: Iterable[Match]) -> Self:
+        latest_match = max(matches, key=lambda match: match.started, default=None)
+        if latest_match is None or self.has_announced_match(latest_match):
+            return self
+        return replace(self, latest_announced_match_start=latest_match.started)
 
 
 def get_newly_finished_matches(
@@ -36,7 +33,7 @@ def get_newly_finished_matches(
     finished_matches_oldest_first = list(reversed(data.get_finished_matches_newest_first()))
 
     if match_ledger is None or match_ledger.profile_id != profile_id:
-        return [], MatchLedger(profile_id).get_ledger_after_announcing(
+        return [], MatchLedger(profile_id).get_ledger_with_matches_marked_announced(
             finished_matches_oldest_first
         )
 
@@ -45,4 +42,4 @@ def get_newly_finished_matches(
         for match in finished_matches_oldest_first
         if not match_ledger.has_announced_match(match)
     ]
-    return newly_finished, match_ledger.get_ledger_after_announcing(newly_finished)
+    return newly_finished, match_ledger.get_ledger_with_matches_marked_announced(newly_finished)

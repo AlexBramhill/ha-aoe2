@@ -59,7 +59,7 @@ def test_newly_finished_matches_are_announced_oldest_first():
     assert ledger == MatchLedger(PLAYER.profile_id, NEWER_MATCH_START)
 
 
-def test_matches_up_to_the_watermark_are_not_announced_again():
+def test_matches_up_to_the_watermark_and_unfinished_matches_are_not_announced():
     # Given
     saved = MatchLedger(PLAYER.profile_id, NEWER_MATCH_START)
 
@@ -83,17 +83,6 @@ def test_only_matches_after_the_watermark_are_announced():
     assert ledger == MatchLedger(PLAYER.profile_id, NEWER_MATCH_START)
 
 
-def test_unfinished_match_does_not_move_the_watermark():
-    # Given
-    saved = MatchLedger(PLAYER.profile_id, NEWER_MATCH_START)
-
-    # When
-    _, ledger = get_newly_finished_matches(NEWEST_FIRST, saved)
-
-    # Then
-    assert ledger.latest_announced_match_start == NEWER_MATCH_START
-
-
 def test_ledger_for_another_player_is_replaced_without_announcing():
     # Given
     saved = MatchLedger(OTHER_PROFILE_ID, TYPICAL_START - timedelta(days=1))
@@ -108,16 +97,16 @@ def test_ledger_for_another_player_is_replaced_without_announcing():
 
 def test_old_match_sliding_back_into_the_recent_page_is_not_announced():
     # Given
-    pages = [
-        PlayerData(
-            profile=PLAYER, unsorted_matches=get_page_of_matches_starting_at_hour(first_hour)
-        )
-        for first_hour in (1, 0)
-    ]
-    _, ledger = get_newly_finished_matches(pages[0], match_ledger=None)
+    newer_page = PlayerData(
+        profile=PLAYER, unsorted_matches=get_page_of_matches_starting_at_hour(1)
+    )
+    page_with_older_match = PlayerData(
+        profile=PLAYER, unsorted_matches=get_page_of_matches_starting_at_hour(0)
+    )
+    _, ledger = get_newly_finished_matches(newer_page, match_ledger=None)
 
     # When
-    newly_finished, _ = get_newly_finished_matches(pages[1], ledger)
+    newly_finished, _ = get_newly_finished_matches(page_with_older_match, ledger)
 
     # Then
     assert newly_finished == []

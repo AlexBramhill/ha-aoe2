@@ -271,9 +271,10 @@ async def test_first_refresh_marks_existing_matches_as_announced(
     await refresh(hass, coordinator)
 
     # Then
-    assert get_at(
+    saved_watermark = get_at(
         hass_storage, storage_key(coordinator), "data", "latest_announced_match_start"
-    ) == ("2026-10-01T18:00:00Z")
+    )
+    assert saved_watermark == "2026-10-01T18:00:00Z"
 
 
 async def test_restart_does_not_announce_matches_again(

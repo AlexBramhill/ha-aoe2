@@ -1,8 +1,6 @@
-from collections.abc import Mapping
-from typing import ClassVar, Self
+from typing import Self
 
 from homeassistant.config_entries import ConfigEntry
-from pydantic import BaseModel, ConfigDict
 
 from custom_components.aoe2.api import ClientName
 from custom_components.aoe2.const import (
@@ -10,29 +8,22 @@ from custom_components.aoe2.const import (
     MIN_IN_MATCH_UPDATE_MINUTES,
     MIN_UPDATE_MINUTES,
 )
+from custom_components.aoe2.ha._stored_model import StoredModel
 
 
-class _Stored(BaseModel):
-    model_config: ClassVar[ConfigDict] = ConfigDict(strict=True, frozen=True)
-
-    @classmethod
-    def from_mapping(cls, values: Mapping[str, object]) -> Self:
-        return cls.model_validate(dict(values))
-
-
-class EntryData(_Stored):
+class EntryData(StoredModel):
     profile_id: int
     client: ClientName = DEFAULT_CLIENT
 
     @classmethod
     def from_entry(cls, entry: ConfigEntry) -> Self:
-        return cls.from_mapping(entry.data)
+        return cls.model_validate(entry.data)
 
 
-class EntryOptions(_Stored):
+class EntryOptions(StoredModel):
     update_minutes: int = MIN_UPDATE_MINUTES
     in_match_update_minutes: int = MIN_IN_MATCH_UPDATE_MINUTES
 
     @classmethod
     def from_entry(cls, entry: ConfigEntry) -> Self:
-        return cls.from_mapping(entry.options)
+        return cls.model_validate(entry.options)

@@ -1,3 +1,4 @@
+import pytest
 from homeassistant.core import HomeAssistant
 
 from custom_components.aoe2.const import DOMAIN
@@ -19,21 +20,13 @@ async def test_load_finds_nothing_for_new_entry(hass: HomeAssistant):
     assert loaded is None
 
 
-async def test_saved_ledger_survives_reload(hass: HomeAssistant):
+@pytest.mark.parametrize(
+    "ledger",
+    [MatchLedger(PROFILE_ID, TYPICAL_START), MatchLedger(PROFILE_ID)],
+    ids=["announced", "nothing_announced"],
+)
+async def test_saved_ledger_survives_reload(hass: HomeAssistant, ledger: MatchLedger):
     # Given
-    ledger = MatchLedger(PROFILE_ID, TYPICAL_START)
-    await LedgerStore(hass, ENTRY_ID).async_save(ledger)
-
-    # When
-    loaded = await LedgerStore(hass, ENTRY_ID).async_load()
-
-    # Then
-    assert loaded == ledger
-
-
-async def test_ledger_with_nothing_announced_survives_reload(hass: HomeAssistant):
-    # Given
-    ledger = MatchLedger(PROFILE_ID)
     await LedgerStore(hass, ENTRY_ID).async_save(ledger)
 
     # When
