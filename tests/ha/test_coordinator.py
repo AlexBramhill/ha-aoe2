@@ -264,14 +264,16 @@ async def test_empty_response_does_not_cause_matches_to_be_announced_again(
     assert events == []
 
 
-async def test_first_refresh_records_existing_matches(
+async def test_first_refresh_marks_existing_matches_as_announced(
     hass: HomeAssistant, coordinator: Aoe2Coordinator, hass_storage: dict[str, object]
 ):
     # When
     await refresh(hass, coordinator)
 
     # Then
-    assert get_at(hass_storage, storage_key(coordinator), "data", "match_ids") == [1]
+    assert get_at(
+        hass_storage, storage_key(coordinator), "data", "latest_announced_match_start"
+    ) == ("2026-10-01T18:00:00Z")
 
 
 async def test_restart_does_not_announce_matches_again(
