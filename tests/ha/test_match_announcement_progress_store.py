@@ -1,9 +1,9 @@
 import pytest
 from homeassistant.core import HomeAssistant
 
-from custom_components.aoe2.const import DOMAIN
 from custom_components.aoe2.ha._match_announcement_progress_store import (
     MatchAnnouncementProgressStore,
+    get_storage_key,
 )
 from custom_components.aoe2.logic import MatchAnnouncementProgress
 from tests.builders import TYPICAL_START
@@ -11,7 +11,7 @@ from tests.json_values import get_at
 
 ENTRY_ID = "entry"
 PROFILE_ID = 1
-STORAGE_KEY = f"{DOMAIN}.{ENTRY_ID}.announcement_progress"
+STORAGE_KEY = get_storage_key(ENTRY_ID)
 
 
 async def test_load_finds_nothing_for_new_entry(hass: HomeAssistant):
@@ -51,6 +51,16 @@ async def test_saved_format_is_unchanged(hass: HomeAssistant, hass_storage: dict
         "latest_announced_match_start": "2026-10-01T18:00:00Z",
         "profile_id": PROFILE_ID,
     }
+
+
+async def test_saved_location_is_unchanged(hass: HomeAssistant, hass_storage: dict[str, object]):
+    # When
+    await MatchAnnouncementProgressStore(hass, ENTRY_ID).async_save(
+        MatchAnnouncementProgress(PROFILE_ID, TYPICAL_START)
+    )
+
+    # Then
+    assert "aoe2.entry.announcement_progress" in hass_storage
 
 
 async def test_remove_deletes_saved_progress(hass: HomeAssistant, hass_storage: dict[str, object]):

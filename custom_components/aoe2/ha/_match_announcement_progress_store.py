@@ -15,9 +15,7 @@ _PROGRESS_ADAPTER = TypeAdapter(MatchAnnouncementProgress)
 @final
 class MatchAnnouncementProgressStore:
     def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
-        self._store = Store[JsonObjectType](
-            hass, STORAGE_VERSION, f"{DOMAIN}.{entry_id}.announcement_progress"
-        )
+        self._store = Store[JsonObjectType](hass, STORAGE_VERSION, get_storage_key(entry_id))
 
     async def async_load(self) -> MatchAnnouncementProgress | None:
         stored_progress = await self._store.async_load()
@@ -30,6 +28,10 @@ class MatchAnnouncementProgressStore:
 
     async def async_remove(self) -> None:
         await self._store.async_remove()
+
+
+def get_storage_key(entry_id: str) -> str:
+    return f"{DOMAIN}.{entry_id}.announcement_progress"
 
 
 def _to_match_announcement_progress(
