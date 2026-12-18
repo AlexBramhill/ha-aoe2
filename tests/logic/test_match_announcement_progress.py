@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from custom_components.aoe2.logic import (
     RECENT_MATCH_COUNT,
-    MatchLedger,
+    MatchAnnouncementProgress,
     get_newly_finished_matches,
 )
 from custom_components.aoe2.models import Match, PlayerData
@@ -29,69 +29,69 @@ NEWEST_FIRST = PlayerData(
 
 def test_new_player_marks_finished_matches_announced_without_announcing_them():
     # When
-    newly_finished, ledger = get_newly_finished_matches(NEWEST_FIRST, match_ledger=None)
+    newly_finished, progress = get_newly_finished_matches(NEWEST_FIRST, progress=None)
 
     # Then
-    assert ledger == MatchLedger(PLAYER.profile_id, NEWER_MATCH_START)
+    assert progress == MatchAnnouncementProgress(PLAYER.profile_id, NEWER_MATCH_START)
     assert newly_finished == []
 
 
-def test_new_player_with_no_matches_still_gets_a_ledger():
+def test_new_player_with_no_matches_still_gets_progress():
     # Given
     data = PlayerData(profile=PLAYER, unsorted_matches=[])
 
     # When
-    _, ledger = get_newly_finished_matches(data, match_ledger=None)
+    _, progress = get_newly_finished_matches(data, progress=None)
 
     # Then
-    assert ledger == MatchLedger(PLAYER.profile_id)
+    assert progress == MatchAnnouncementProgress(PLAYER.profile_id)
 
 
 def test_newly_finished_matches_are_announced_oldest_first():
     # Given
-    saved = MatchLedger(PLAYER.profile_id)
+    saved = MatchAnnouncementProgress(PLAYER.profile_id)
 
     # When
-    newly_finished, ledger = get_newly_finished_matches(NEWEST_FIRST, saved)
+    newly_finished, progress = get_newly_finished_matches(NEWEST_FIRST, saved)
 
     # Then
     assert newly_finished == [OLDER_MATCH, NEWER_MATCH]
-    assert ledger == MatchLedger(PLAYER.profile_id, NEWER_MATCH_START)
+    assert progress == MatchAnnouncementProgress(PLAYER.profile_id, NEWER_MATCH_START)
 
 
-def test_matches_up_to_the_watermark_and_unfinished_matches_are_not_announced():
+def test_already_announced_and_unfinished_matches_are_not_announced():
     # Given
-    saved = MatchLedger(PLAYER.profile_id, NEWER_MATCH_START)
+    saved = MatchAnnouncementProgress(PLAYER.profile_id, NEWER_MATCH_START)
 
     # When
-    newly_finished, ledger = get_newly_finished_matches(NEWEST_FIRST, saved)
+    newly_finished, progress = get_newly_finished_matches(NEWEST_FIRST, saved)
 
     # Then
     assert newly_finished == []
-    assert ledger == saved
+    assert progress == saved
 
 
-def test_only_matches_after_the_watermark_are_announced():
+def test_only_matches_after_the_latest_announced_match_are_announced():
     # Given
-    saved = MatchLedger(PLAYER.profile_id, OLDER_MATCH_START)
+    saved = MatchAnnouncementProgress(PLAYER.profile_id, OLDER_MATCH_START)
 
     # When
-    newly_finished, ledger = get_newly_finished_matches(NEWEST_FIRST, saved)
+    newly_finished, progress = get_newly_finished_matches(NEWEST_FIRST, saved)
 
     # Then
     assert newly_finished == [NEWER_MATCH]
-    assert ledger == MatchLedger(PLAYER.profile_id, NEWER_MATCH_START)
+    assert progress == MatchAnnouncementProgress(PLAYER.profile_id, NEWER_MATCH_START)
 
 
-def test_ledger_for_another_player_is_replaced_without_announcing():
+def test_progress_for_another_player_is_replaced_without_announcing():
     # Given
-    saved = MatchLedger(OTHER_PROFILE_ID, TYPICAL_START - timedelta(days=1))
+    saved = MatchAnnouncementProgress(OTHER_PROFILE_ID, TYPICAL_START - timedelta(days=1))
 
     # When
-    newly_finished, ledger = get_newly_finished_matches(NEWEST_FIRST, saved)
+    newly_finished, progress = get_newly_finished_matches(NEWEST_FIRST, saved)
 
     # Then
-    assert ledger == MatchLedger(PLAYER.profile_id, NEWER_MATCH_START)
+    assert progress == MatchAnnouncementProgress(PLAYER.profile_id, NEWER_MATCH_START)
     assert newly_finished == []
 
 
@@ -103,10 +103,10 @@ def test_old_match_sliding_back_into_the_recent_page_is_not_announced():
     page_with_older_match = PlayerData(
         profile=PLAYER, unsorted_matches=get_page_of_matches_starting_at_hour(0)
     )
-    _, ledger = get_newly_finished_matches(newer_page, match_ledger=None)
+    _, progress = get_newly_finished_matches(newer_page, progress=None)
 
     # When
-    newly_finished, _ = get_newly_finished_matches(page_with_older_match, ledger)
+    newly_finished, _ = get_newly_finished_matches(page_with_older_match, progress)
 
     # Then
     assert newly_finished == []
@@ -115,10 +115,10 @@ def test_old_match_sliding_back_into_the_recent_page_is_not_announced():
 def test_a_full_page_of_recent_matches_is_not_announced_again():
     # Given
     full_page = PlayerData(profile=PLAYER, unsorted_matches=get_page_of_matches_starting_at_hour(0))
-    _, ledger = get_newly_finished_matches(full_page, match_ledger=None)
+    _, progress = get_newly_finished_matches(full_page, progress=None)
 
     # When
-    newly_finished, _ = get_newly_finished_matches(full_page, ledger)
+    newly_finished, _ = get_newly_finished_matches(full_page, progress)
 
     # Then
     assert newly_finished == []
