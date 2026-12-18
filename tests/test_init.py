@@ -13,6 +13,7 @@ from custom_components.aoe2.api import (
 )
 from custom_components.aoe2.const import DOMAIN
 from custom_components.aoe2.ha._coordinator import Aoe2Coordinator
+from custom_components.aoe2.ha._match_announcement_progress_store import get_storage_key
 from tests.fake_client import FakeAoeClient
 from tests.integration import PROFILE_ID, config_entry_for, set_up
 
@@ -101,7 +102,7 @@ async def test_remove_deletes_saved_progress(hass: HomeAssistant, hass_storage: 
     # Given
     entry = config_entry_for("aoe2companion")
     await set_up(hass, entry)
-    storage_key = f"{DOMAIN}.{entry.entry_id}.announcement_progress"
+    storage_key = get_storage_key(entry.entry_id)
     assert storage_key in hass_storage
 
     # When
