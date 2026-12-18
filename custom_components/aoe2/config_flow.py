@@ -131,7 +131,7 @@ class Aoe2ConfigFlow(ConfigFlow, domain=DOMAIN):
     def _create_player_entry(self, profile_id: int, player_name: str) -> ConfigFlowResult:
         return self.async_create_entry(
             title=player_name,
-            data=EntryData(profile_id=profile_id).model_dump(mode="json"),
+            data=EntryData(profile_id=profile_id).to_mapping(),
         )
 
     async def _get_client(self) -> AoeClient:
@@ -154,11 +154,12 @@ class Aoe2ConfigFlow(ConfigFlow, domain=DOMAIN):
     def _update_player_entry(
         self, entry: ConfigEntry, profile_id: int, player_name: str
     ) -> ConfigFlowResult:
+        entry_data = EntryData.from_entry(entry).model_copy(update={"profile_id": profile_id})
         return self.async_update_reload_and_abort(
             entry,
             unique_id=get_player_unique_id(profile_id),
             title=player_name,
-            data_updates={CONF_PROFILE_ID: profile_id},
+            data=entry_data.to_mapping(),
         )
 
 
@@ -168,7 +169,7 @@ class Aoe2OptionsFlow(OptionsFlowWithReload):
     ) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(
-                data=_get_options_from(user_input).model_dump(mode="json")
+                data=EntryOptions.model_validate(user_input).to_mapping()
             )
         return self.async_show_form(
             step_id="init",
@@ -183,11 +184,6 @@ def _get_profile_id(user_input: Mapping[str, object]) -> int:
     profile_id = user_input[CONF_PROFILE_ID]
     assert isinstance(profile_id, int)
     return profile_id
-
-
-def _get_options_from(user_input: dict[str, object]) -> EntryOptions:
-    """Number selectors hand back floats even with a step of 1, so whole floats are allowed."""
-    return EntryOptions.model_validate(user_input, strict=False)
 
 
 async def _get_profile_or_form_errors(

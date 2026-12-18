@@ -68,9 +68,12 @@ class Aoe2Coordinator(TimestampDataUpdateCoordinator[PlayerData]):
     @override
     async def _async_update_data(self) -> PlayerData:
         latest_player_data = await self._fetch_player_data()
-        self._matches_to_announce.extend(
-            await self._match_tracker.async_take_newly_finished(latest_player_data)
+        newly_finished_matches = (
+            await self._match_tracker.async_record_newly_finished_matches_as_announced(
+                latest_player_data
+            )
         )
+        self._matches_to_announce.extend(newly_finished_matches)
         self.update_interval = self._update_intervals.get_interval_for(latest_player_data)
         return latest_player_data
 
