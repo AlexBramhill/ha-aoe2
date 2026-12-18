@@ -53,6 +53,16 @@ async def test_saved_format_is_unchanged(hass: HomeAssistant, hass_storage: dict
     }
 
 
+async def test_saved_location_is_unchanged(hass: HomeAssistant, hass_storage: dict[str, object]):
+    # When
+    await MatchAnnouncementProgressStore(hass, ENTRY_ID).async_save(
+        MatchAnnouncementProgress(PROFILE_ID, TYPICAL_START)
+    )
+
+    # Then
+    assert "aoe2.entry.announcement_progress" in hass_storage
+
+
 async def test_remove_deletes_saved_progress(hass: HomeAssistant, hass_storage: dict[str, object]):
     # Given
     store = MatchAnnouncementProgressStore(hass, ENTRY_ID)
