@@ -1,4 +1,4 @@
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from datetime import timedelta
 from pathlib import Path
 from typing import TypeIs, cast
@@ -439,6 +439,23 @@ async def test_options_save_update_intervals_and_reload(hass: HomeAssistant):
 
 
 @pytest.mark.usefixtures("created_client_names")
+async def test_options_save_whole_floats_from_number_selectors_as_integers(hass: HomeAssistant):
+    # Given
+    entry = await set_up_integration(hass)
+    flow_id = await start_options_flow(hass, entry)
+
+    # When
+    _ = await hass.config_entries.options.async_configure(
+        flow_id, user_input={CONF_UPDATE_MINUTES: 30.0, CONF_IN_MATCH_UPDATE_MINUTES: 5.0}
+    )
+    await hass.async_block_till_done()
+
+    # Then
+    assert entry.options == {CONF_UPDATE_MINUTES: 30, CONF_IN_MATCH_UPDATE_MINUTES: 5}
+    assert get_type_names(entry.options.values()) == ["int", "int"]
+
+
+@pytest.mark.usefixtures("created_client_names")
 @pytest.mark.parametrize(
     "too_frequent",
     [
@@ -457,6 +474,10 @@ async def test_options_reject_intervals_below_minimum(
     # When / Then
     with pytest.raises(InvalidData):
         _ = await hass.config_entries.options.async_configure(flow_id, user_input=too_frequent)
+
+
+def get_type_names(values: Iterable[object]) -> list[str]:
+    return [type(value).__name__ for value in values]
 
 
 def is_mapping(value: object) -> TypeIs[Mapping[object, object]]:
