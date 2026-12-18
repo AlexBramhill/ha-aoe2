@@ -24,6 +24,7 @@ from custom_components.aoe2.const import (
     MIN_UPDATE_MINUTES,
 )
 from custom_components.aoe2.ha._coordinator import Aoe2Coordinator, get_update_intervals
+from custom_components.aoe2.ha._match_announcement_progress_store import get_storage_key
 from custom_components.aoe2.logic import MatchFinishedEvent
 from custom_components.aoe2.models import Leaderboard, PlayerData
 from tests.builders import TYPICAL_START, MatchBuilder
@@ -311,7 +312,7 @@ async def test_restart_announces_match_that_finished_while_stopped(
 
 
 def storage_key(coordinator: Aoe2Coordinator) -> str:
-    return f"{DOMAIN}.{coordinator.config_entry.entry_id}.announcement_progress"
+    return get_storage_key(coordinator.config_entry.entry_id)
 
 
 async def test_polls_more_often_during_a_match(

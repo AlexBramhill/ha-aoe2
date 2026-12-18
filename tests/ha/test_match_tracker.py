@@ -2,13 +2,13 @@ from datetime import timedelta
 
 from homeassistant.core import HomeAssistant
 
-from custom_components.aoe2.const import DOMAIN
+from custom_components.aoe2.ha._match_announcement_progress_store import get_storage_key
 from custom_components.aoe2.ha._match_tracker import MatchTracker
 from custom_components.aoe2.models import PlayerData
 from tests.builders import TYPICAL_START, MatchBuilder, ProfileBuilder
 
 ENTRY_ID = "entry"
-STORAGE_KEY = f"{DOMAIN}.{ENTRY_ID}.announcement_progress"
+STORAGE_KEY = get_storage_key(ENTRY_ID)
 PLAYER = ProfileBuilder().build().expected
 FIRST_MATCH = MatchBuilder().with_match_id(1).build()
 NEXT_MATCH = MatchBuilder().with_match_id(2).with_start(TYPICAL_START + timedelta(hours=1)).build()
