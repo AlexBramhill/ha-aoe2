@@ -8,7 +8,7 @@ from custom_components.aoe2.models import PlayerData
 from tests.builders import TYPICAL_START, MatchBuilder, ProfileBuilder
 
 ENTRY_ID = "entry"
-STORAGE_KEY = f"{DOMAIN}.{ENTRY_ID}.recorded_matches"
+STORAGE_KEY = f"{DOMAIN}.{ENTRY_ID}.announcement_progress"
 PLAYER = ProfileBuilder().build().expected
 FIRST_MATCH = MatchBuilder().with_match_id(1).build()
 NEXT_MATCH = MatchBuilder().with_match_id(2).with_start(TYPICAL_START + timedelta(hours=1)).build()

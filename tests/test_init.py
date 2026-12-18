@@ -101,7 +101,7 @@ async def test_remove_deletes_saved_progress(hass: HomeAssistant, hass_storage: 
     # Given
     entry = config_entry_for("aoe2companion")
     await set_up(hass, entry)
-    storage_key = f"{DOMAIN}.{entry.entry_id}.recorded_matches"
+    storage_key = f"{DOMAIN}.{entry.entry_id}.announcement_progress"
     assert storage_key in hass_storage
 
     # When

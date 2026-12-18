@@ -311,7 +311,7 @@ async def test_restart_announces_match_that_finished_while_stopped(
 
 
 def storage_key(coordinator: Aoe2Coordinator) -> str:
-    return f"{DOMAIN}.{coordinator.config_entry.entry_id}.recorded_matches"
+    return f"{DOMAIN}.{coordinator.config_entry.entry_id}.announcement_progress"
 
 
 async def test_polls_more_often_during_a_match(
