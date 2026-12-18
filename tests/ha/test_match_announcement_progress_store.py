@@ -11,7 +11,7 @@ from tests.json_values import get_at
 
 ENTRY_ID = "entry"
 PROFILE_ID = 1
-STORAGE_KEY = f"{DOMAIN}.{ENTRY_ID}.recorded_matches"
+STORAGE_KEY = f"{DOMAIN}.{ENTRY_ID}.announcement_progress"
 
 
 async def test_load_finds_nothing_for_new_entry(hass: HomeAssistant):
