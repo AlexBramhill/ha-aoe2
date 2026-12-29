@@ -12,7 +12,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "basedpyright>=1.40.2",
+    "basedpyright>=1.40.3",
     "homeassistant>=2026.10.4",
     "pytest",
     "pytest-asyncio",
